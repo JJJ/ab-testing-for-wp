@@ -1,12 +1,13 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-read -p "Enter version new: " VERSION
-echo "Version is" $VERSION
+read -r -p "New plugin version (x.y.z): " version
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo 'Expected a numeric plugin version.' >&2
+  exit 1
+fi
 
-# Add release numbers
-sed -i .copy -e "s/Stable tag: [0-9]*\.[0-9]*\.[0-9]*/Stable tag: $VERSION/" ./README.txt
-sed -i .copy -e "s/\"version\": \"[0-9]*\.[0-9]*\.[0-9]*\"/\"version\": \"$VERSION\"/" ./package.json
-sed -i .copy -e "s/@version [0-9]*\.[0-9]*\.[0-9]*/@version $VERSION/" ./ab-testing-for-wp.php
-sed -i .copy -e "s/Version: [0-9]*\.[0-9]*\.[0-9]*/Version: $VERSION/" ./ab-testing-for-wp.php
-
-rm *.copy
+# Update only the package and lockfile root versions, never locked dependencies.
+npm version --no-git-tag-version --ignore-scripts "$version"
+perl -pi -e "s/^(Stable tag: )[0-9.]+/\${1}$version/" readme.txt
+perl -pi -e "s/^([ *]+(?:Version:|\@version) )[0-9.]+/\${1}$version/" ab-testing-for-wp.php

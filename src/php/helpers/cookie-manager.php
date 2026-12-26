@@ -5,7 +5,7 @@ namespace ABTestingForWP;
 class CookieManager {
 
     public static function nameById($testId) {
-        return "ab-testing-for-wp_${testId}";
+        return "ab-testing-for-wp_{$testId}";
     }
 
     public static function readLegacyCookie() {

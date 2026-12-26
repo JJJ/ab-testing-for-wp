@@ -8,6 +8,7 @@
     Plugin URI: https://abtestingforwp.com
     Description: Easiest way to create split tests on your WordPress sites, right from the content editor!
     Version: 1.19.0
+    Requires at least: 5.0
     Requires PHP: 7.4
     Author: CleverNode
     Author URI: https://theclevernode.com
@@ -48,7 +49,7 @@ if (PHP_VERSION_ID < 70400) {
     return;
 }
 
-require __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/src/php/autoload.php';
 
 function bootstrap() {
     // on every request
