@@ -121,7 +121,7 @@ class BlockRenderer {
 
     private function wrapData($testId, $controlContent) {
         return
-            '<div class="ABTestWrapper" data-test="' . $testId . '">'
+            '<div class="ABTestWrapper" data-test="' . esc_attr($testId) . '">'
                 . $controlContent
             . '</div>';
     }
@@ -230,6 +230,10 @@ class BlockRenderer {
     }
 
     public function renderTest($attributes, $content) {
+        if (!ABTestContentParser::hasValidTestId($attributes)) {
+            return '';
+        }
+
         $variants = $attributes['variants'];
         $testId = $attributes['id'];
         $control = $attributes['control'];

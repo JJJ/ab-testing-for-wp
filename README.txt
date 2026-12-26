@@ -96,6 +96,8 @@ You can find the [source and repository over at GitHub](https://github.com/Gaya/
 
 == Changelog ==
 = 1.19.0 =
+* Fixed a stored cross-site scripting issue in A/B test block IDs.
+* Restored visitor tracking for published tests while keeping previews restricted.
 * Raised the minimum PHP version from 5.6 to 7.4.
 
 = 1.18.2 =
@@ -211,4 +213,5 @@ You can find the [source and repository over at GitHub](https://github.com/Gaya/
 * Initial release
 
 == Upgrade Notice ==
-No updates yet
+= 1.19.0 =
+Update to fix a stored cross-site scripting issue. Requires PHP 7.4 or later.
