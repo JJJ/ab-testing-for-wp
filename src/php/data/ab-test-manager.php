@@ -290,11 +290,26 @@ class ABTestManager {
 
         $wpdb->hide_errors();
 
-        $entry = array( 'variantId' => $variantId, 'track' => $type );
         if ( $date ) {
-            $entry['date'] = $date;
+            $wpdb->query(
+                $wpdb->prepare(
+                    'INSERT INTO %i (variantId, track, `date`) VALUES (%s, %s, %s)',
+                    $this->logTable,
+                    $variantId,
+                    $type,
+                    $date
+                )
+            );
+        } else {
+            $wpdb->query(
+                $wpdb->prepare(
+                    'INSERT INTO %i (variantId, track) VALUES (%s, %s)',
+                    $this->logTable,
+                    $variantId,
+                    $type
+                )
+            );
         }
-        $wpdb->insert( $this->logTable, $entry, array( '%s', '%s', '%s' ) );
 
         $wpdb->show_errors();
 
@@ -378,20 +393,22 @@ class ABTestManager {
         $postGoal = isset($testData['postGoal']) ? $testData['postGoal'] : 0;
 
         $wpdb->hide_errors();
-        $wpdb->replace(
-            $this->abTestTable,
-            array(
-                'id'           => $testData['id'],
-                'postId'       => $postId,
-                'isEnabled'    => $isEnabled,
-                'startedAt'    => $startedAt,
-                'title'        => $testData['title'],
-                'control'      => $testData['control'],
-                'postGoal'     => $postGoal,
-                'postGoalType' => $testData['postGoalType'],
-                'isArchived'   => 0,
-            ),
-            array( '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d' )
+        // Keep the original SQL write semantics. The CRUD helpers reject a whole
+        // row before MySQL can apply its column length and SQL mode rules.
+        $wpdb->query(
+            $wpdb->prepare(
+                'REPLACE INTO %i (id, postId, isEnabled, startedAt, title, control, postGoal, postGoalType, isArchived)
+                 VALUES (%s, %s, %d, %s, %s, %s, %s, %s, 0)',
+                $this->abTestTable,
+                $testData['id'],
+                $postId,
+                $isEnabled,
+                $startedAt,
+                $testData['title'],
+                $testData['control'],
+                $postGoal,
+                $testData['postGoalType']
+            )
         );
         $wpdb->show_errors();
     }
@@ -419,16 +436,16 @@ class ABTestManager {
         list($participants, $conversions) = $this->getStatsByVariation($variant['id']);
 
         $wpdb->hide_errors();
-        $wpdb->replace(
-            $this->variantTable,
-            array(
-                'id'           => $variant['id'],
-                'testId'       => $testId,
-                'name'         => $variant['name'],
-                'participants' => $participants,
-                'conversions'  => $conversions,
-            ),
-            array( '%s', '%s', '%s', '%d', '%d' )
+        $wpdb->query(
+            $wpdb->prepare(
+                'REPLACE INTO %i (id, testId, name, participants, conversions) VALUES (%s, %s, %s, %d, %d)',
+                $this->variantTable,
+                $variant['id'],
+                $testId,
+                $variant['name'],
+                $participants,
+                $conversions
+            )
         );
         $wpdb->show_errors();
     }
@@ -437,14 +454,14 @@ class ABTestManager {
         global $wpdb;
 
         $wpdb->hide_errors();
-        $wpdb->insert(
-            $this->variantConditionTable,
-            array(
-                'variantId' => $variant['id'],
-                'key'       => $condition['key'],
-                'value'     => $condition['value'],
-            ),
-            array( '%s', '%s', '%s' )
+        $wpdb->query(
+            $wpdb->prepare(
+                'INSERT INTO %i (`variantId`, `key`, `value`) VALUES (%s, %s, %s)',
+                $this->variantConditionTable,
+                $variant['id'],
+                $condition['key'],
+                $condition['value']
+            )
         );
         $wpdb->show_errors();
     }
