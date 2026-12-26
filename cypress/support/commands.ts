@@ -165,7 +165,7 @@ Cypress.Commands.add('activatePlugin', () => {
   cy.contains('A/B Testing for WordPress');
 
   // activate plugin
-  cy.get('[data-slug="ab-testing-for-wp"] > .plugin-title > .row-actions > .activate')
+  cy.get('tr[data-plugin="ab-testing-for-wp/ab-testing-for-wp.php"] .activate a')
     .click();
 
   // check if worked

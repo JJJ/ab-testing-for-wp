@@ -126,6 +126,16 @@ class BlockRenderer {
             . '</div>';
     }
 
+    private function canViewTest($post) {
+        // Published standalone tests are embedded in other pages rather than queried directly.
+        $publicType = $post->post_type === 'abt4wp-test' || is_post_type_viewable($post->post_type);
+        if ($publicType && $post->post_status === 'publish' && !post_password_required($post)) {
+            return true;
+        }
+
+        return current_user_can('edit_post', $post->ID);
+    }
+
     public function resolveVariant($request) {
         if (!$request->get_param('test')) {
             return new \WP_Error('rest_invalid_request', 'Missing test parameter.', ['status' => 400]);
@@ -143,7 +153,11 @@ class BlockRenderer {
         $postId = $testManager->getTestPostId($testId);
 
         // get contents of the post to extract gutenberg block
-        $content_post = get_post($postId);
+        $content_post = $postId ? get_post($postId) : null;
+        if (!$content_post || !$this->canViewTest($content_post)) {
+            return new \WP_Error('rest_not_found', __('Test not found.', 'ab-testing-for-wp'), ['status' => 404]);
+        }
+
         $content = $content_post->post_content;
 
         // find the json data of the test in the post
