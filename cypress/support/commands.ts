@@ -34,6 +34,14 @@ Cypress.Commands.add('visitAdmin', (page = '') => {
   cy.visit(`/wp-admin/${page}`);
 });
 
+type BlockEditor = {
+  blocks: { createBlock(name: string): unknown };
+  data: {
+    select(store: string): { getGlobalBlockCount(name: string): number };
+    dispatch(store: string): { insertBlocks(blocks: unknown[]): void };
+  };
+};
+
 Cypress.Commands.add('addBlockInEditor', (search: string, name?: string) => {
   const blocks: Record<string, string> = {
     'A/B Test': 'ab-testing-for-wp/ab-test-block-inserter',
@@ -44,20 +52,25 @@ Cypress.Commands.add('addBlockInEditor', (search: string, name?: string) => {
 
   // Use the public editor API for setup. The inserter's pattern preview
   // loads blob frames that Cypress 4 cannot access on WordPress 6.4.
-  function insertBlock(wp: any): void {
+  function insertBlock(wp: BlockEditor): void {
+    const count = wp.data.select('core/block-editor')
+      .getGlobalBlockCount('ab-testing-for-wp/ab-test-block');
     const block = wp.blocks.createBlock(blocks[search]);
     wp.data.dispatch('core/block-editor').insertBlocks([block]);
+
+    if (name) {
+      // The inserter asynchronously replaces itself with the new container.
+      cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
+        .should('have.length', count + 1)
+        .last()
+        .click();
+    }
   }
 
   cy.get('.block-editor-writing-flow').should('be.visible');
   cy.window().its('wp').then(insertBlock);
 
   if (name) {
-    // open options
-    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
-      .last()
-      .click();
-
     // fill in name
     cy.get('.ABTest__General input[type=text]')
       .clear({ force: true })

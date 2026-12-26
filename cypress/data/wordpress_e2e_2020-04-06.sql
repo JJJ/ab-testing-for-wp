@@ -490,7 +490,7 @@ VALUES
 	(17,1,'wp_user-settings','libraryContent=browse'),
 	(18,1,'wp_user-settings-time','1586153936'),
 	(19,1,'wp_dashboard_quick_press_last_post_id','4'),
-	(21,1,'wp_persisted_preferences','a:1:{s:14:"core/edit-post";a:1:{s:12:"welcomeGuide";b:0;}}'),
+	(21,1,'wp_persisted_preferences','a:1:{s:14:"core/edit-post";a:2:{s:12:"welcomeGuide";b:0;s:12:"fixedToolbar";b:1;}}'),
 	(20,1,'community-events-location','a:1:{s:2:\"ip\";s:10:\"172.19.0.0\";}');
 
 /*!40000 ALTER TABLE `wp_usermeta` ENABLE KEYS */;

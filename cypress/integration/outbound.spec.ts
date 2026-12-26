@@ -107,7 +107,7 @@ describe('Outbound link tracking', () => {
       .click();
 
     // click outbound link
-    cy.get('.wp-block-button__link')
+    cy.get('.ABTestWrapper .wp-block-button__link')
       .click({ force: true });
 
     // check results

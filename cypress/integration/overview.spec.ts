@@ -26,8 +26,9 @@ describe('Overview of created tests', () => {
     // save post
     cy.savePost();
 
-    // open A/B Testing menu
-    cy.contains('A/B Testing')
+    // The full-screen editor hides the admin menu.
+    cy.visitAdmin();
+    cy.contains('#adminmenu a', 'A/B Testing')
       .click();
 
     // shows test in list
@@ -50,8 +51,9 @@ describe('Overview of created tests', () => {
     // save test
     cy.savePost();
 
-    // open A/B Testing menu
-    cy.contains('A/B Testing')
+    // The full-screen editor hides the admin menu.
+    cy.visitAdmin();
+    cy.contains('#adminmenu a', 'A/B Testing')
       .click();
 
     // shows test in list
@@ -71,8 +73,9 @@ describe('Overview of created tests', () => {
     // save test
     cy.savePost();
 
-    // open A/B Testing menu
-    cy.contains('A/B Testing')
+    // The full-screen editor hides the admin menu.
+    cy.visitAdmin();
+    cy.contains('#adminmenu a', 'A/B Testing')
       .click();
 
     // start the test

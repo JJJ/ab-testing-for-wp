@@ -26,14 +26,15 @@ describe('Stand alone A/B tests', () => {
     cy.savePost();
   }
 
+  function reloadWithoutTour({ pathname, search }: Location): void {
+    cy.visit(`${pathname}${search}&skipOnboarding=1`);
+  }
+
   it('Should allow the user to create a stand alone test', () => {
     createStandAloneTest('This is a stand alone test');
 
     // reload and skip onboarding
-    cy.location()
-      .then(({ pathname, search }) => {
-        cy.visit(`${pathname}${search}&skipOnboarding=1`);
-      });
+    cy.location().then(reloadWithoutTour);
   });
 
   it('Should be able to pick stand alone tests when adding A/B test in content', () => {
@@ -94,6 +95,7 @@ describe('Stand alone A/B tests', () => {
   it('Can use shortcode of stand alone test', () => {
     createStandAloneTest('Shortcode test A/B Test');
 
+    cy.location().then(reloadWithoutTour);
     cy.focusBlock();
 
     // open test options
