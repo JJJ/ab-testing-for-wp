@@ -49,30 +49,23 @@ class TestsActions {
     private function getPreviewHTML($body) {
         ob_start();
 
-        echo '<!DOCTYPE html>
-        <html lang="en-US" class="no-js">
-        <head>';
         do_action( 'wp_head' );
-        echo "</head>
+        $head = ob_get_clean();
+
+        // Return the rendered blocks intact, including form and embed markup.
+        return '<!DOCTYPE html>
+        <html lang="en-US" class="no-js">
+        <head>' . $head . "</head>
         <body style='overflow: hidden'>
             <div class='entry'>
                 <div class='entry-content' style='margin: 0'>
                     <div id='ab-testing-for-wp-wrapper' style='margin: 0'>
-        ";
-
-        echo $body;
-
-        echo "      <div>
+        " . $body . "      <div>
                 </div>
             </div>
         </body>
         <script>window.parent.postMessage(JSON.stringify({ from: '%ab-testing-id%', height: document.body.scrollHeight }), '*');</script>
         </html>";
-
-        $output = ob_get_contents();
-        ob_end_clean();
-
-        return $output;
     }
 
 }

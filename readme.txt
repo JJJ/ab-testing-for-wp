@@ -2,12 +2,14 @@
 Contributors: clevernode, gayakessler
 Tags: "a/b testing", "a/b test", "ab testing", "split test", "measure", "optimise", "marketing"
 Donate link: https://abtestingforwp.com/
-Requires at least: 5.0
-Tested up to: 5.4
+Requires at least: 6.4
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.19.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
+
+Run A/B tests in the block editor and measure which variation works best.
 
 == Description ==
 
@@ -39,6 +41,10 @@ Integrates with [Mailchimp for WordPress](https://wordpress.org/plugins/mailchim
 
 = Test Your Visitors Right Now! =
 Start measuring what works best on your site without all the hassle!
+
+== Source code ==
+
+The editable JavaScript, build instructions and PHP source are available at https://github.com/JJJ/ab-testing-for-wp.
 
 == Installation ==
 1. Upload "ab-testing-for-wp" folder to the "/wp-content/plugins/" directory.

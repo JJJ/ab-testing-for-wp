@@ -50,7 +50,7 @@ class Installer {
             $tablePrefix = $wpdb->prefix;
 
             foreach($migrationsToRun as $methodName) {
-                $wpdb->query($this->$methodName($tablePrefix));
+                $this->$methodName( $tablePrefix );
             }
 
             // update last run migration to last in line
@@ -105,63 +105,76 @@ class Installer {
     }
 
     private function addGoalTypeColumn($tablePrefix) {
-        return "ALTER TABLE `{$tablePrefix}ab_testing_for_wp_ab_test` ADD `postGoalType` VARCHAR(20) NULL DEFAULT NULL AFTER `postGoal`";
+        global $wpdb;
+
+        $wpdb->query( $wpdb->prepare(
+            'ALTER TABLE %i ADD `postGoalType` VARCHAR(20) NULL DEFAULT NULL AFTER `postGoal`',
+            $tablePrefix . 'ab_testing_for_wp_ab_test'
+        ) );
     }
 
     private function fillInGoalType($tablePrefix) {
-        return "UPDATE `{$tablePrefix}ab_testing_for_wp_ab_test` AS t
-        INNER JOIN `{$tablePrefix}posts` AS p on t.postGoal = p.ID
-        SET t.postGoalType = p.post_type
-        WHERE t.postGoalType IS NULL";
+        global $wpdb;
+
+        $wpdb->query( $wpdb->prepare(
+            'UPDATE %i AS t INNER JOIN %i AS p ON t.postGoal = p.ID
+             SET t.postGoalType = p.post_type WHERE t.postGoalType IS NULL',
+            $tablePrefix . 'ab_testing_for_wp_ab_test',
+            $tablePrefix . 'posts'
+        ) );
     }
 
     private function addTitleColumn($tablePrefix) {
-        return "ALTER TABLE `{$tablePrefix}ab_testing_for_wp_ab_test` ADD `title` TEXT NULL AFTER `startedAt`";
+        global $wpdb;
+
+        $wpdb->query( $wpdb->prepare(
+            'ALTER TABLE %i ADD `title` TEXT NULL AFTER `startedAt`',
+            $tablePrefix . 'ab_testing_for_wp_ab_test'
+        ) );
     }
 
     private function fillInTitle($tablePrefix) {
-        return "UPDATE `{$tablePrefix}ab_testing_for_wp_ab_test` AS t
-        INNER JOIN `{$tablePrefix}posts` AS p on t.postId = p.ID
-        SET t.title = CONCAT('Test \"', p.post_title, '\"')
-        WHERE t.title IS NULL";
+        global $wpdb;
+
+        $wpdb->query( $wpdb->prepare(
+            'UPDATE %i AS t INNER JOIN %i AS p ON t.postId = p.ID
+             SET t.title = CONCAT(%s, p.post_title, %s) WHERE t.title IS NULL',
+            $tablePrefix . 'ab_testing_for_wp_ab_test',
+            $tablePrefix . 'posts',
+            'Test "',
+            '"'
+        ) );
     }
 
     private function postGoalToVarchar($tablePrefix) {
-        return "ALTER TABLE `{$tablePrefix}ab_testing_for_wp_ab_test` CHANGE `postGoal` `postGoal` VARCHAR(32) NULL DEFAULT NULL;";
+        global $wpdb;
+
+        $wpdb->query( $wpdb->prepare(
+            'ALTER TABLE %i CHANGE `postGoal` `postGoal` VARCHAR(32) NULL DEFAULT NULL',
+            $tablePrefix . 'ab_testing_for_wp_ab_test'
+        ) );
     }
 
     private function addVariantConditions($tablePrefix) {
-        $collate = $this->getDBCollate();
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
         $maxLength = $this->getMaxVarcharLength();
-
-        return "CREATE TABLE IF NOT EXISTS `{$tablePrefix}ab_testing_for_wp_variant_condition` (
-            `variantId` varchar(32) NOT NULL DEFAULT '',
-            `key` varchar({$maxLength}) NOT NULL DEFAULT '',
-            `value` varchar({$maxLength}) NOT NULL DEFAULT '',
-            PRIMARY KEY (`variantId`, `key`, `value`)
-        ) ENGINE = InnoDB {$collate};";
-    }
-
-    private function getDBCollate() {
-		global $wpdb;
-		$collate = '';
-
-        if ($wpdb->has_cap('collation')) {
-			if (!empty($wpdb->charset)) {
-				$collate .= "DEFAULT CHARACTER SET $wpdb->charset";
-            }
-
-			if (!empty($wpdb->collate)) {
-				$collate .= " COLLATE $wpdb->collate";
-			}
-        }
-
-		return $collate;
+        $wpdb->query( $wpdb->prepare(
+            "CREATE TABLE IF NOT EXISTS %i (
+                `variantId` varchar(32) NOT NULL DEFAULT '',
+                `key` varchar(%d) NOT NULL DEFAULT '',
+                `value` varchar(%d) NOT NULL DEFAULT '',
+                PRIMARY KEY (`variantId`, `key`, `value`)
+            ) ENGINE = InnoDB $charset_collate;",
+            $tablePrefix . 'ab_testing_for_wp_variant_condition',
+            $maxLength,
+            $maxLength
+        ) );
     }
 
     private function getMaxVarcharLength() {
         global $wpdb;
-        $collate = '';
 
         if ($wpdb->has_cap('collation')) {
             if ($wpdb->charset === 'utf8mb4') {
@@ -179,15 +192,8 @@ class Installer {
 
         $tablePrefix = $wpdb->prefix;
 
-        $tablesSql = [
-            "DROP TABLE {$tablePrefix}ab_testing_for_wp_ab_test;",
-            "DROP TABLE {$tablePrefix}ab_testing_for_wp_log;",
-            "DROP TABLE {$tablePrefix}ab_testing_for_wp_variant;",
-            "DROP TABLE {$tablePrefix}ab_testing_for_wp_variant_condition;"
-        ];
-
-        foreach($tablesSql as $sql) {
-            $wpdb->query($sql);
+        foreach ( array( 'ab_test', 'log', 'variant', 'variant_condition' ) as $suffix ) {
+            $wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $tablePrefix . 'ab_testing_for_wp_' . $suffix ) );
         }
     }
 
@@ -196,50 +202,44 @@ class Installer {
 
         $wpdb->show_errors();
 
-        $collate = $this->getDBCollate();
-        $maxLength = $this->getMaxVarcharLength();
+        $charset_collate = $wpdb->get_charset_collate();
 
-		$tablePrefix = $wpdb->prefix;
+        $wpdb->query( $wpdb->prepare(
+            "CREATE TABLE IF NOT EXISTS %i (
+                `id` varchar(32) NOT NULL DEFAULT '',
+                `postId` bigint(20) DEFAULT NULL,
+                `isEnabled` tinyint(1) DEFAULT 0,
+                `startedAt` datetime DEFAULT NULL,
+                `control` varchar(32) DEFAULT NULL,
+                `postGoal` bigint(20) DEFAULT NULL,
+                `isArchived` tinyint(1) DEFAULT 0,
+                PRIMARY KEY (`id`)
+            ) ENGINE = InnoDB $charset_collate;",
+            $wpdb->prefix . 'ab_testing_for_wp_ab_test'
+        ) );
 
-        $tablesSql = [];
+        $wpdb->query( $wpdb->prepare(
+            "CREATE TABLE IF NOT EXISTS %i (
+                `id` varchar(32) NOT NULL DEFAULT '',
+                `testId` varchar(32) DEFAULT NULL,
+                `name` varchar(%d) DEFAULT NULL,
+                `participants` int(11) DEFAULT 0,
+                `conversions` int(11) DEFAULT 0,
+                PRIMARY KEY (`id`)
+            ) ENGINE = InnoDB $charset_collate;",
+            $wpdb->prefix . 'ab_testing_for_wp_variant',
+            $this->getMaxVarcharLength()
+        ) );
 
-        // AB Test table
-        $tablesSql[] = "
-		CREATE TABLE IF NOT EXISTS `{$tablePrefix}ab_testing_for_wp_ab_test` (
-            `id` varchar(32) NOT NULL DEFAULT '',
-            `postId` bigint(20) DEFAULT NULL,
-            `isEnabled` tinyint(1) DEFAULT 0,
-            `startedAt` datetime DEFAULT NULL,
-            `control` varchar(32) DEFAULT NULL,
-            `postGoal` bigint(20) DEFAULT NULL,
-            `isArchived` tinyint(1) DEFAULT 0,
-            PRIMARY KEY (`id`)
-        ) ENGINE = InnoDB {$collate};";
-
-        // AB Test Variant table
-        $tablesSql[] = "
-		CREATE TABLE IF NOT EXISTS `{$tablePrefix}ab_testing_for_wp_variant` (
-            `id` varchar(32) NOT NULL DEFAULT '',
-            `testId` varchar(32) DEFAULT NULL,
-            `name` varchar({$maxLength}) DEFAULT NULL,
-            `participants` int(11) DEFAULT 0,
-            `conversions` int(11) DEFAULT 0,
-            PRIMARY KEY (`id`)
-        ) ENGINE = InnoDB {$collate};";
-
-        // // Variant log table
-        $tablesSql[] = "
-		CREATE TABLE IF NOT EXISTS `{$tablePrefix}ab_testing_for_wp_log` (
-            `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
-            `variantId` varchar(32) NOT NULL DEFAULT '',
-            `track` varchar(1) NOT NULL DEFAULT 'P',
-            `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (`id`)
-        ) ENGINE = InnoDB {$collate};";
-
-        foreach($tablesSql as $sql) {
-			$wpdb->query($sql);
-        }
+        $wpdb->query( $wpdb->prepare(
+            "CREATE TABLE IF NOT EXISTS %i (
+                `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+                `variantId` varchar(32) NOT NULL DEFAULT '',
+                `track` varchar(1) NOT NULL DEFAULT 'P',
+                `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`)
+            ) ENGINE = InnoDB $charset_collate;",
+            $wpdb->prefix . 'ab_testing_for_wp_log'
+        ) );
     }
-
 }

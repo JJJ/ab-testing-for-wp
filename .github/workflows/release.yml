@@ -1,52 +1,40 @@
-name: Release
+# Managed by stuttter/.github fleet standards. Do not edit locally.
+name: Release plugin
 
 on:
-  push:
-    tags:
-      - '*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact SemVer version without a leading v.
+        required: true
+        type: string
+      commit:
+        description: Full commit SHA at the protected release branch head.
+        required: true
+        type: string
+      notes:
+        description: Exact reviewed UTF-8 release notes.
+        required: true
+        type: string
+      notes_sha256:
+        description: SHA256 of the exact reviewed notes bytes.
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   release:
-    name: Release plugin
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@master
-      - name: Use Node.js
-        uses: actions/setup-node@v1
-      - name: Use Composer
-        uses: MilesChou/composer-action/5.6/install@master
-        with:
-          args: dumpautoload
-      - name: Build project
-        run: |
-          npm ci
-          npm run clean-build
-      - name: WordPress Plugin Deploy
-        uses: 10up/action-wordpress-plugin-deploy@master
-        env:
-          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-          SLUG: ab-testing-for-wp
-      - name: Archive project
-        run: npm run archive
-      - name: Create Release on GitHub
-        id: create_release
-        uses: actions/create-release@v1.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
-          draft: false
-          prerelease: false
-      - name: Upload Release Asset to GitHub
-        id: upload-release-asset
-        uses: actions/upload-release-asset@v1.0.1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./ab-testing-for-wp.zip
-          asset_name: ab-testing-for-wp.zip
-          asset_content_type: application/zip
+    uses: stuttter/.github/.github/workflows/wordpress-plugin-release.yml@f4a4443a3c006bb1672a2dddd7ef6b1cc139bceb
+    permissions:
+      contents: write
+    secrets:
+      STUTTTER_WORDPRESS_ORG_USERNAME: ${{ secrets.WORDPRESS_ORG_USERNAME }}
+      STUTTTER_WORDPRESS_ORG_PASSWORD: ${{ secrets.WORDPRESS_ORG_PASSWORD }}
+    with:
+      version: ${{ inputs.version }}
+      commit: ${{ inputs.commit }}
+      release-notes: ${{ inputs.notes }}
+      release-notes-sha256: ${{ inputs.notes_sha256 }}
+      release-branch: "master"

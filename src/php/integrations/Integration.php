@@ -2,6 +2,8 @@
 
 namespace ABTestingForWP;
 
+defined( 'ABSPATH' ) || exit;
+
 if(!function_exists('is_plugin_active')) {
     require_once ABSPATH . 'wp-admin/includes/plugin.php';
 }
@@ -45,7 +47,31 @@ class Integration {
     }
 
     public function performCustomQuery($query, $transform) {
-        $results = $this->wpdb->get_results(str_replace('%s', $this->wpdb->prefix, $query));
+        $wpdb = $this->wpdb;
+
+        // Retain the three form integrations' query templates and sort orders.
+        switch ( $query ) {
+            case 'SELECT id, title FROM %snf3_forms ORDER BY updated_at DESC':
+                $results = $wpdb->get_results( $wpdb->prepare(
+                    'SELECT id, title FROM %i ORDER BY updated_at DESC',
+                    $wpdb->prefix . 'nf3_forms'
+                ) );
+                break;
+            case 'SELECT id, name FROM %sfrm_forms ORDER BY created_at DESC':
+                $results = $wpdb->get_results( $wpdb->prepare(
+                    'SELECT id, name FROM %i ORDER BY created_at DESC',
+                    $wpdb->prefix . 'frm_forms'
+                ) );
+                break;
+            case 'SELECT id, title FROM %sgf_form ORDER BY date_updated, date_created DESC':
+                $results = $wpdb->get_results( $wpdb->prepare(
+                    'SELECT id, title FROM %i ORDER BY date_updated, date_created DESC',
+                    $wpdb->prefix . 'gf_form'
+                ) );
+                break;
+            default:
+                return array();
+        }
 
         if (!$transform) return $results;
 

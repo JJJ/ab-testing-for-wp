@@ -20,14 +20,15 @@ describe('Overview of created tests', () => {
     cy.addBlockInEditor('A/B Test', 'Inline A/B Test');
 
     // Change target post to "Hello World!"
-    cy.get('#inspector-select-control-3')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').last()
       .select('Hello world!');
 
     // save post
     cy.savePost();
 
-    // open A/B Testing menu
-    cy.contains('A/B Testing')
+    // The full-screen editor hides the admin menu.
+    cy.visitAdmin();
+    cy.contains('#adminmenu a', 'A/B Testing')
       .click();
 
     // shows test in list
@@ -44,14 +45,15 @@ describe('Overview of created tests', () => {
     cy.focusBlock();
 
     // fill in title
-    cy.get('#post-title-0')
+    cy.get('.editor-post-title__input')
       .type('Stand alone test', { force: true });
 
     // save test
     cy.savePost();
 
-    // open A/B Testing menu
-    cy.contains('A/B Testing')
+    // The full-screen editor hides the admin menu.
+    cy.visitAdmin();
+    cy.contains('#adminmenu a', 'A/B Testing')
       .click();
 
     // shows test in list
@@ -65,14 +67,15 @@ describe('Overview of created tests', () => {
     cy.focusBlock();
 
     // fill in title
-    cy.get('#post-title-0')
+    cy.get('.editor-post-title__input')
       .type('Start me test', { force: true });
 
     // save test
     cy.savePost();
 
-    // open A/B Testing menu
-    cy.contains('A/B Testing')
+    // The full-screen editor hides the admin menu.
+    cy.visitAdmin();
+    cy.contains('#adminmenu a', 'A/B Testing')
       .click();
 
     // start the test

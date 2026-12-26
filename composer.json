@@ -1,4 +1,7 @@
 {
+    "name": "jjj/ab-testing-for-wp",
+    "description": "A/B testing in the WordPress block editor.",
+    "license": "GPL-3.0-or-later",
     "require": {
         "php": ">=7.4"
     },

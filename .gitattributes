@@ -1,0 +1,14 @@
+/.* export-ignore
+/README.md export-ignore
+/blog export-ignore
+/composer.* export-ignore
+/cypress export-ignore
+/cypress.json export-ignore
+/docker-compose*.yml export-ignore
+/*.js export-ignore
+/package*.json export-ignore
+/scripts export-ignore
+/src/js export-ignore
+/tests export-ignore
+/tsconfig.json export-ignore
+/phpcs-baseline.json export-ignore

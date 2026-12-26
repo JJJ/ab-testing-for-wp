@@ -9,21 +9,21 @@ which variation works best.
 
 ## Installing
 
-1. Download `ab-testing-for-wp.zip` found on the [latest release](https://github.com/Gaya/ab-testing-for-wp/releases/latest)
+1. Download `ab-testing-for-wp.zip` found on the [latest release](https://github.com/JJJ/ab-testing-for-wp/releases/latest)
 1. Unzip contents and upload "ab-testing-for-wp" folder to the "/wp-content/plugins/" directory.
 1. Activate the plugin through the "Plugins" screen in WordPress.
 1. You can now add tests to your content!
 
 ## Requirements
 
-- At least WordPress 5.0 (uses the new Gutenberg editor)
+- WordPress 6.4 or later
 - PHP 7.4 or later
 
 ## JavaScript Bundle Development
 
 Requirements: [Node.js](https://nodejs.org/en/)
 
-Clone the project and `npm install`.
+Clone the project and `npm ci` with Node.js 22.
 
 Use the following commands:
 
@@ -34,13 +34,23 @@ npm run build
 # development watch mode for JavaScript
 npm run dev
 
-# prepare for release (clean, build, archive)
-npm run release
+# compare a clean build with the seven committed bundles
+npm run build:check
 ```
+
+## Releases
+
+Commit production bundles in `dist/` with their source changes. The PHP loader
+in `src/php/autoload.php` ships with the plugin. Keep it in sync when adding
+or moving classes. Neither Composer nor Node.js is needed on the target site.
+
+Use the **Release plugin** workflow on `master` for the reviewed version.
+Verify the package before approving the WordPress.org deployment. A tag push
+alone does not publish the plugin.
 
 ## Using Docker for development
 
-Requirements: [Composer](https://getcomposer.org/), [Docker](https://www.docker.com/products/developer-tools)
+Requirements: [Docker](https://www.docker.com/products/developer-tools)
 
 ```
 # Starting Docker container:
@@ -84,7 +94,7 @@ There are a few extra command to help you test and develop locally:
 npm run test:dev
 
 # tear down the setup environment and create a new one
-npmr run e2e:setup-env
+npm run e2e:setup-env
 
 # reset the database to be a fresh WordPress install
 npm run e2e:reset-db

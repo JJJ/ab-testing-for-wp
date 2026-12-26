@@ -10,57 +10,51 @@ describe('Test results and tracking goals', () => {
     cy.visitAdmin('post-new.php?skipOnboarding=1');
 
     // change the title
-    cy.get('#post-title-0')
+    cy.get('.editor-post-title__input')
       .type('Post with A/B Test');
 
     // add default test
     cy.addBlockInEditor('A/B Test', 'Test results tracking test');
 
     // change goal post
-    cy.get('#inspector-select-control-3')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').last()
       .scrollIntoView()
       .select('Hello world!');
 
     // start test
-    cy.get('#inspector-toggle-control-2')
+    cy.get('.ABTest__General input[type=checkbox]')
       .click({ force: true });
 
     // change button
-    cy.get('.wp-block-button > .rich-text')
+    cy.get('.wp-block-button .wp-block-button__link')
       .eq(0)
       .clear({ force: true })
       .type('Go to Hello World (A)', { force: true });
 
     // change link to /?p=1
-    cy.get('.wp-block-button')
+    cy.get('.wp-block-button .wp-block-button__link')
       .eq(0)
-      .click();
-    cy.get(':nth-child(3) > :nth-child(2) > div > .components-button')
-      .click();
+      .click()
+      .type('{ctrl}k');
     cy.get('.block-editor-link-control__search-input input')
-      .type('/?p=1', { force: true });
-    cy.contains('Press ENTER to add this link')
-      .click();
+      .type('/?p=1{enter}');
 
     // go to variant B
     cy.get('.ab-test-for-wp__VariantSelector > .components-button-group > :nth-child(2)')
       .click();
 
-    cy.get('.wp-block-button > .rich-text')
+    cy.get('.wp-block-button .wp-block-button__link')
       .eq(1)
       .clear({ force: true })
       .type('Go to Hello World (B)', { force: true });
 
     // change link to /?p=1
-    cy.get('.wp-block-button')
+    cy.get('.wp-block-button .wp-block-button__link')
       .eq(1)
-      .click();
-    cy.get(':nth-child(3) > :nth-child(2) > div > .components-button')
-      .click();
+      .click()
+      .type('{ctrl}k');
     cy.get('.block-editor-link-control__search-input input')
-      .type('/?p=1', { force: true });
-    cy.contains('Press ENTER to add this link')
-      .click();
+      .type('/?p=1{enter}');
   });
 
   afterEach(() => {
@@ -76,7 +70,7 @@ describe('Test results and tracking goals', () => {
     cy.logout();
 
     // go to created page
-    cy.get('.post-publish-panel__postpublish-buttons > a.components-button')
+    cy.contains('a[href]', /^View Post$/)
       .then(($el) => {
         const pageLink = $el.attr('href');
 
@@ -141,7 +135,7 @@ describe('Test results and tracking goals', () => {
     cy.logout();
 
     // go to created page
-    cy.get('.post-publish-panel__postpublish-buttons > a.components-button')
+    cy.contains('a[href]', /^View Post$/)
       .then(($el) => {
         const pageLink = $el.attr('href');
 
@@ -183,11 +177,11 @@ describe('Test results and tracking goals', () => {
 
   it('Converts participant of variant when force by condition', () => {
     // open block settings
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // open conditions form for A
-    cy.get('.VariantSettings > :nth-child(4) > .components-button')
+    cy.contains('.VariantSettings button', 'Add condition for A')
       .click();
 
     cy.get('.Conditionals__New .components-text-control__input')
@@ -204,7 +198,7 @@ describe('Test results and tracking goals', () => {
       .click();
 
     // open condition form for B
-    cy.get('.VariantSettings > :nth-child(6) > .components-button')
+    cy.contains('.VariantSettings button', 'Add condition for B')
       .scrollIntoView()
       .click();
 

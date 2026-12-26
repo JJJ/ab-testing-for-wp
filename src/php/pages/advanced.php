@@ -17,17 +17,17 @@ if (isset($_GET['repair-db']) && $_GET['repair-db'] === 'true') {
 ?>
 
 <div class="wrap">
-  <h1><?php echo __('Advanced Options', 'ab-testing-for-wp'); ?></h1>
+  <h1><?php esc_html_e('Advanced Options', 'ab-testing-for-wp'); ?></h1>
 
   <div class="card">
-    <h2><?php echo __('Database fix for A/B Testing for WordPress', 'ab-testing-for-wp'); ?></h2>
+    <h2><?php esc_html_e('Database fix for A/B Testing for WordPress', 'ab-testing-for-wp'); ?></h2>
 
     <?php if ($didRepair): ?>
-        <p><?php echo __('Performed database repair. Please check A/B Testing for WordPress pages.', 'ab-testing-for-wp'); ?></p>
+        <p><?php esc_html_e('Performed database repair. Please check A/B Testing for WordPress pages.', 'ab-testing-for-wp'); ?></p>
     <?php else: ?>
-        <p><?php echo __('Getting database errors when going to A/B Testing for WordPress pages? It could be that your database is corrupt / incorrect.', 'ab-testing-for-wp'); ?></p>
-        <p><?php echo __('Before you perform this repair, it\'s a good idea to backup your database.', 'ab-testing-for-wp'); ?></p>
-        <p><?php echo __('This will reset A/B Testing for WordPress. It will not other WordPress data.', 'ab-testing-for-wp'); ?></p>
+        <p><?php esc_html_e('Getting database errors when going to A/B Testing for WordPress pages? It could be that your database is corrupt / incorrect.', 'ab-testing-for-wp'); ?></p>
+        <p><?php esc_html_e('Before you perform this repair, it\'s a good idea to backup your database.', 'ab-testing-for-wp'); ?></p>
+        <p><?php esc_html_e('This will reset A/B Testing for WordPress. It will not other WordPress data.', 'ab-testing-for-wp'); ?></p>
         <p>
             <form id="repairForm">
                 <input type="hidden" name="page" value="ab-testing-for-wp_advanced" />
