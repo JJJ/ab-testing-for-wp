@@ -1,3 +1,30 @@
+function checkMalformedTestId(): void {
+  cy.visitAdmin('post-new.php?skipOnboarding=1');
+
+  const attributes = {
+    id: 'Test "B"',
+    control: 'variantA',
+    variants: [{ id: 'variantA', name: 'A' }],
+  };
+  const content = [
+    '<p>Before test</p>',
+    `<!-- wp:ab-testing-for-wp/ab-test-block ${JSON.stringify(attributes)} -->`,
+    '<div class="variantA">Variant A</div>',
+    '<!-- /wp:ab-testing-for-wp/ab-test-block -->',
+    '<p>After test</p>',
+  ].join('\n');
+
+  cy.window().its('wp').invoke('apiFetch', {
+    path: '/wp/v2/posts',
+    method: 'POST',
+    data: { status: 'draft', content },
+  }).its('content.rendered')
+    .should('include', 'Before test')
+    .and('not.include', 'ABTestWrapper')
+    .and('not.include', 'Variant A')
+    .and('include', 'After test');
+}
+
 describe('A/B Testing', () => {
   before(() => {
     cy.cleanInstall();
@@ -59,9 +86,12 @@ describe('A/B Testing', () => {
       .click();
 
     // check if it renders button
+    cy.get('.ABTestWrapper').should('have.attr', 'data-test').and('match', /^[A-Za-z0-9_-]+$/);
     cy.get('.wp-block-button__link')
       .contains('Button for Test Variant “A”');
   });
+
+  it('Omits a saved test with a malformed ID without hiding adjacent content', checkMalformedTestId);
 
   it('Can save test and displays variant "B" as control on frontend', () => {
     cy.visitAdmin('post-new.php?skipOnboarding=1');
