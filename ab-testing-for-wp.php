@@ -34,16 +34,17 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+function showPHPVersionNotice() {
+    if (current_user_can('activate_plugins')) {
+        echo '<div class="notice notice-error"><p>';
+        esc_html_e('A/B Testing for WordPress requires PHP 7.4 or later and is not running.', 'ab-testing-for-wp');
+        echo '</p></div>';
+    }
+}
+
 // Older WordPress versions may load the plugin without checking Requires PHP.
 if (PHP_VERSION_ID < 70400) {
-    add_action('all_admin_notices', function () {
-        if (current_user_can('activate_plugins')) {
-            echo '<div class="notice notice-error"><p>';
-            esc_html_e('A/B Testing for WordPress requires PHP 7.4 or later and is not running.', 'ab-testing-for-wp');
-            echo '</p></div>';
-        }
-    });
-
+    add_action('all_admin_notices', __NAMESPACE__ . '\\showPHPVersionNotice');
     return;
 }
 

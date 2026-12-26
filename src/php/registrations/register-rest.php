@@ -4,6 +4,11 @@ namespace ABTestingForWP;
 
 class RegisterREST {
 
+    public function canResolveVariant($request) {
+        // Visitors receive an assigned variant. The admin bar can preview a specific one.
+        return $request->get_param('variant') === null || current_user_can('edit_posts');
+    }
+
     private function registerRestRoutes() {
         $renderer = new BlockRenderer();
         $tracker = new ABTestTracking();
@@ -19,10 +24,7 @@ class RegisterREST {
             [
                 'methods' => 'GET',
                 'callback' => [$renderer, 'resolveVariant'],
-                'permission_callback' => function ($request) {
-                    // Visitors receive an assigned variant. The admin bar can preview a specific one.
-                    return $request->get_param('variant') === null || current_user_can('edit_posts');
-                }
+                'permission_callback' => [$this, 'canResolveVariant'],
             ]
         );
 
