@@ -82,7 +82,7 @@ describe('A/B Testing', () => {
     cy.savePost();
 
     // go to post
-    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
+    cy.contains('a[href]', /^View Post$/)
       .click();
 
     // check if it renders button
@@ -112,7 +112,7 @@ describe('A/B Testing', () => {
     cy.savePost();
 
     // go to post
-    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
+    cy.contains('a[href]', /^View Post$/)
       .click();
 
     // check if it renders button

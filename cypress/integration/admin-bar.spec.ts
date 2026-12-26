@@ -23,7 +23,7 @@ describe('Admin bar', () => {
     cy.savePost();
 
     // go to post
-    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
+    cy.contains('a[href]', /^View Post$/)
       .click();
 
     // should contain test in admin bar
@@ -63,7 +63,7 @@ describe('Admin bar', () => {
     cy.savePost();
 
     // go to post
-    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
+    cy.contains('a[href]', /^View Post$/)
       .click();
 
     // should contain test in admin bar

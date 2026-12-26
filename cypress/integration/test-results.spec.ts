@@ -70,7 +70,7 @@ describe('Test results and tracking goals', () => {
     cy.logout();
 
     // go to created page
-    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
+    cy.contains('a[href]', /^View Post$/)
       .then(($el) => {
         const pageLink = $el.attr('href');
 
@@ -135,7 +135,7 @@ describe('Test results and tracking goals', () => {
     cy.logout();
 
     // go to created page
-    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
+    cy.contains('a[href]', /^View Post$/)
       .then(($el) => {
         const pageLink = $el.attr('href');
 

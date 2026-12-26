@@ -122,7 +122,7 @@ describe('Stand alone A/B tests', () => {
     cy.savePost();
 
     // go to post
-    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
+    cy.contains('a[href]', /^View Post$/)
       .click();
 
     // should have added standard test
