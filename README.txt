@@ -4,7 +4,7 @@ Tags: "a/b testing", "a/b test", "ab testing", "split test", "measure", "optimis
 Donate link: https://abtestingforwp.com/
 Requires at least: 5.0
 Tested up to: 5.4
-Requires PHP: 5.6
+Requires PHP: 7.4
 Stable tag: 1.19.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -95,6 +95,9 @@ You can find the [source and repository over at GitHub](https://github.com/Gaya/
 5. Integration with HTML Forms
 
 == Changelog ==
+= 1.19.0 =
+* Raised the minimum PHP version from 5.6 to 7.4.
+
 = 1.18.2 =
 * Added max length for varchar fields in utf8mb4 enabled databases
 

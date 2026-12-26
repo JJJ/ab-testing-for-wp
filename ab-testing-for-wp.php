@@ -8,6 +8,7 @@
     Plugin URI: https://abtestingforwp.com
     Description: Easiest way to create split tests on your WordPress sites, right from the content editor!
     Version: 1.19.0
+    Requires PHP: 7.4
     Author: CleverNode
     Author URI: https://theclevernode.com
     Text Domain: ab-testing-for-wp
@@ -31,6 +32,19 @@ if (!defined('ABSPATH')) {
 	header('Status: 403 Forbidden');
 	header('HTTP/1.1 403 Forbidden');
 	exit;
+}
+
+// Older WordPress versions may load the plugin without checking Requires PHP.
+if (PHP_VERSION_ID < 70400) {
+    add_action('all_admin_notices', function () {
+        if (current_user_can('activate_plugins')) {
+            echo '<div class="notice notice-error"><p>';
+            esc_html_e('A/B Testing for WordPress requires PHP 7.4 or later and is not running.', 'ab-testing-for-wp');
+            echo '</p></div>';
+        }
+    });
+
+    return;
 }
 
 require __DIR__ . '/vendor/autoload.php';

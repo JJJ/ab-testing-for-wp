@@ -17,6 +17,7 @@ which variation works best.
 ## Requirements
 
 - At least WordPress 5.0 (uses the new Gutenberg editor)
+- PHP 7.4 or later
 
 ## JavaScript Bundle Development
 
