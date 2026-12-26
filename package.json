@@ -45,7 +45,7 @@
     "@babel/plugin-transform-react-jsx": "^7.9.4",
     "@babel/preset-env": "^7.9.5",
     "@babel/preset-react": "^7.9.4",
-    "@babel/preset-typescript": "^7.9.0",
+    "@babel/preset-typescript": "^8.1.8",
     "@types/classnames": "^2.2.10",
     "@types/react": "^16.9.34",
     "@types/scroll-into-view": "^1.6.7",
