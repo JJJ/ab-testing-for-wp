@@ -355,7 +355,7 @@ describe('A/B Testing', () => {
       .click();
 
     // add another condition to B
-    cy.get(':nth-child(6) > :nth-child(2)')
+    cy.contains('.VariantSettings button', 'Add condition for B')
       .scrollIntoView()
       .click();
 
