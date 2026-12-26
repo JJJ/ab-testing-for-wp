@@ -6,7 +6,7 @@
   "scripts": {
     "e2e:open": "cypress open",
     "e2e:run": "cypress run",
-    "e2e:docker-compose": "docker-compose -p ab-testing-for-wp-e2e -f docker-compose-e2e.yml",
+    "e2e:docker-compose": "docker compose -p ab-testing-for-wp-e2e -f docker-compose-e2e.yml",
     "e2e:down": "npm run e2e:docker-compose -- down -v",
     "e2e:up": "npm run e2e:docker-compose -- up -d",
     "e2e:wipe-db": "npm run e2e:docker-compose -- exec -T db_e2e mysql -u root --password=root_wordpress -e \"DROP DATABASE wordpress_e2e; CREATE DATABASE wordpress_e2e;\"",
