@@ -92,7 +92,7 @@ describe('Onboarding', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open add new test (will not happen if onbaording is opened)
-    cy.get('.edit-post-header-toolbar > .block-editor-inserter > .components-button')
+    cy.get('.edit-post-header-toolbar__inserter-toggle')
       .click();
   });
 });

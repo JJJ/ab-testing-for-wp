@@ -49,7 +49,7 @@ describe('A/B Testing', () => {
     cy.contains('Button for Test Variant "A"')
       .should('be.visible');
 
-    cy.get('.components-button-group > button')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > button')
       .eq(1)
       .click();
 
@@ -64,7 +64,7 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('A/B Test');
 
     // test if succeeded
-    cy.get('.components-button-group > button')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > button')
       .eq(1)
       .click();
     cy.contains('Button for Test Variant "B"')
@@ -82,7 +82,7 @@ describe('A/B Testing', () => {
     cy.savePost();
 
     // go to post
-    cy.get('.post-publish-panel__postpublish-buttons > a.components-button')
+    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
       .click();
 
     // check if it renders button
@@ -100,11 +100,11 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // change variant to B
-    cy.get('#inspector-select-control-1')
+    cy.get('.VariantSettings select').first()
       .scrollIntoView()
       .select('B');
 
@@ -112,7 +112,7 @@ describe('A/B Testing', () => {
     cy.savePost();
 
     // go to post
-    cy.get('.post-publish-panel__postpublish-buttons > a.components-button')
+    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
       .click();
 
     // check if it renders button
@@ -127,16 +127,16 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // change range input
-    cy.changeRange('#inspector-range-control-3', 75);
+    cy.changeRange('.VariantSettings input[type=range]', 75);
 
     // check if values updated correctly
-    cy.get(':nth-child(3) > .components-base-control__field > .components-range-control__number')
+    cy.get('.VariantSettings input[type=number]').eq(0)
       .should('have.value', '75');
-    cy.get(':nth-child(5) > .components-base-control__field > .components-range-control__number')
+    cy.get('.VariantSettings input[type=number]').eq(1)
       .should('have.value', '25');
 
     // save post
@@ -149,13 +149,13 @@ describe('A/B Testing', () => {
       });
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // check if values saved correctly
-    cy.get(':nth-child(3) > .components-base-control__field > .components-range-control__number')
+    cy.get('.VariantSettings input[type=number]').eq(0)
       .should('have.value', '75');
-    cy.get(':nth-child(5) > .components-base-control__field > .components-range-control__number')
+    cy.get('.VariantSettings input[type=number]').eq(1)
       .should('have.value', '25');
   });
 
@@ -166,16 +166,16 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // change goal type
-    cy.get('#inspector-select-control-2')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').first()
       .scrollIntoView()
       .select('Pages', { force: true });
 
     // change goal page
-    cy.get('#inspector-select-control-3')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').last()
       .scrollIntoView()
       .select('Sample Page');
 
@@ -189,15 +189,14 @@ describe('A/B Testing', () => {
       });
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // check saved values
-    cy.get('#inspector-select-control-1')
-      .scrollIntoView()
-      .should('contain', 'Pages');
-    cy.get('#inspector-select-control-2')
-      .should('contain', 'Sample Page');
+    cy.contains('.components-panel__body', 'Testing Goal').find('select option:selected').first()
+      .should('have.text', 'Pages');
+    cy.contains('.components-panel__body', 'Testing Goal').find('select option:selected').last()
+      .should('have.text', 'Sample Page');
   });
 
   it('Can start a test for tracking', () => {
@@ -207,11 +206,11 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // start test
-    cy.get('#inspector-toggle-control-2')
+    cy.get('.ABTest__General input[type=checkbox]')
       .click({ force: true });
 
     // gets declare winner tab
@@ -227,7 +226,7 @@ describe('A/B Testing', () => {
       });
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // gets declare winner tab
@@ -241,19 +240,13 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('Button');
 
     // change button text
-    cy.get('.rich-text')
-      .click({ force: true })
+    cy.get('.wp-block-button__link')
+      .click()
       .type('Testing button');
 
-    // open block selector
-    cy.get('.edit-post-header-toolbar > :nth-child(5) > .components-button')
-      .click();
-    cy.get('button.block-editor-block-navigation__item-button')
-      .eq(0)
-      .click();
-
-    // open the options
-    cy.get(':nth-child(4) > .components-dropdown > .components-button')
+    // Convert the Buttons group, including its nested button.
+    cy.contains('.block-editor-block-breadcrumb__button', 'Buttons').click();
+    cy.get('.block-editor-block-settings-menu button[aria-label="Options"]')
       .click();
 
     // convert to test
@@ -261,8 +254,8 @@ describe('A/B Testing', () => {
       .click();
 
     // check if block is now a test
-    cy.get('.components-button-group > :nth-child(1)').should('contain', 'A');
-    cy.get('.components-button-group > :nth-child(2)').should('contain', 'B');
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(1)').should('contain', 'A');
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(2)').should('contain', 'B');
   });
 
   it('Can declare a winner', () => {
@@ -272,15 +265,15 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // start test
-    cy.get('#inspector-toggle-control-2')
+    cy.get('.ABTest__General input[type=checkbox]')
       .click({ force: true });
 
     // switch to variant B
-    cy.get('.components-button-group > :nth-child(2)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(2)')
       .click();
 
     cy.get('.ABTestVariant .wp-block-paragraph.rich-text')
@@ -298,7 +291,7 @@ describe('A/B Testing', () => {
       });
 
     // open the options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // click on declare a winner
@@ -328,11 +321,11 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // open condition form B
-    cy.get('.VariantSettings > :nth-child(6) > .components-button')
+    cy.contains('.VariantSettings button', 'Add condition for B')
       .scrollIntoView()
       .click();
 
@@ -403,7 +396,7 @@ describe('A/B Testing', () => {
       .click();
 
     // open conditions form for A
-    cy.get('.VariantSettings > :nth-child(4) > .components-button')
+    cy.contains('.VariantSettings button', 'Add condition for A')
       .click();
 
     cy.get('.Conditionals__New .components-text-control__input')
@@ -424,7 +417,7 @@ describe('A/B Testing', () => {
     cy.contains('e2e-test=test-value');
 
     // change distribution of A to 100
-    cy.changeRange('#inspector-range-control-3', 100);
+    cy.changeRange('.VariantSettings input[type=range]', 100);
 
     // save post
     cy.savePost();
@@ -436,7 +429,7 @@ describe('A/B Testing', () => {
       });
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // conditions were saved
@@ -444,7 +437,7 @@ describe('A/B Testing', () => {
     cy.contains('e2e-test=test-value');
 
     // start test
-    cy.get('#inspector-toggle-control-0')
+    cy.get('.ABTest__General input[type=checkbox]')
       .click({ force: true });
 
     // update post
@@ -481,11 +474,11 @@ describe('A/B Testing', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // open condition form
-    cy.get('.VariantSettings > :nth-child(6) > .components-button')
+    cy.contains('.VariantSettings button', 'Add condition for B')
       .scrollIntoView()
       .click();
 
@@ -503,7 +496,7 @@ describe('A/B Testing', () => {
       .click();
 
     // open conditions form for A
-    cy.get('.VariantSettings > :nth-child(4) > .components-button')
+    cy.contains('.VariantSettings button', 'Add condition for A')
       .click();
 
     cy.get('.Conditionals__New .components-text-control__input')
@@ -520,7 +513,7 @@ describe('A/B Testing', () => {
       .click();
 
     // start test
-    cy.get('#inspector-toggle-control-2')
+    cy.get('.ABTest__General input[type=checkbox]')
       .click({ force: true });
 
     // save post

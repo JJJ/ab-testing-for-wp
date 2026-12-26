@@ -85,7 +85,7 @@ class CookieManager {
             ];
         }
 
-        throw new Error("No data in cookies for '$testId'");
+        throw new \RuntimeException( 'No data in cookies for ' . esc_html( $testId ) );
     }
 
     public static function setData($testId, $variant, $tracked) {

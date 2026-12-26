@@ -20,7 +20,7 @@ describe('Overview of created tests', () => {
     cy.addBlockInEditor('A/B Test', 'Inline A/B Test');
 
     // Change target post to "Hello World!"
-    cy.get('#inspector-select-control-3')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').last()
       .select('Hello world!');
 
     // save post
@@ -44,7 +44,7 @@ describe('Overview of created tests', () => {
     cy.focusBlock();
 
     // fill in title
-    cy.get('#post-title-0')
+    cy.get('.editor-post-title__input')
       .type('Stand alone test', { force: true });
 
     // save test
@@ -65,7 +65,7 @@ describe('Overview of created tests', () => {
     cy.focusBlock();
 
     // fill in title
-    cy.get('#post-title-0')
+    cy.get('.editor-post-title__input')
       .type('Start me test', { force: true });
 
     // save test

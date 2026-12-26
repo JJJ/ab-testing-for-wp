@@ -21,16 +21,16 @@ describe('Outbound link tracking', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // change goal type
-    cy.get('#inspector-select-control-2')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').first()
       .scrollIntoView()
       .select('Outbound link', { force: true });
 
     // Enter an URL
-    cy.get('#inspector-text-control-3')
+    cy.contains('.components-panel__body', 'Testing Goal').find('input[type=text]')
       .type('https://abtestingforwp.com');
 
     // save post
@@ -43,14 +43,14 @@ describe('Outbound link tracking', () => {
       });
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // check saved values
-    cy.get('#inspector-select-control-1')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').first()
       .scrollIntoView()
       .should('contain', 'Outbound link');
-    cy.get('#inspector-text-control-1')
+    cy.contains('.components-panel__body', 'Testing Goal').find('input[type=text]')
       .invoke('val')
       .should('contain', 'https://abtestingforwp.com');
   });
@@ -62,50 +62,42 @@ describe('Outbound link tracking', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // change goal type
-    cy.get('#inspector-select-control-2')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').first()
       .scrollIntoView()
       .select('Outbound link', { force: true });
 
     // Enter an URL
-    cy.get('#inspector-text-control-3')
+    cy.contains('.components-panel__body', 'Testing Goal').find('input[type=text]')
       .type(SITE);
 
     // start test
-    cy.get('#inspector-toggle-control-2')
+    cy.get('.ABTest__General input[type=checkbox]')
       .scrollIntoView()
       .click({ force: true });
 
     // edit button A
-    cy.get('.wp-block-button')
+    cy.get('.wp-block-button .wp-block-button__link')
       .eq(0)
-      .click();
-    cy.get(':nth-child(3) > :nth-child(2) > div > .components-button')
-      .click();
+      .click()
+      .type('{ctrl}k');
     cy.get('.block-editor-link-control__search-input input')
-      .type(SITE, { force: true })
-      .wait(1000);
-    cy.contains('Press ENTER to add this link')
-      .click();
+      .type(`${SITE}{enter}`);
 
     // switch to tab B
     cy.get('.ab-test-for-wp__VariantSelector > .components-button-group > :nth-child(2)')
       .click();
 
     // edit button B
-    cy.get('.wp-block-button')
+    cy.get('.wp-block-button .wp-block-button__link')
       .eq(1)
-      .click();
-    cy.get(':nth-child(3) > :nth-child(2) > div > .components-button')
-      .click();
+      .click()
+      .type('{ctrl}k');
     cy.get('.block-editor-link-control__search-input input')
-      .type(SITE, { force: true })
-      .wait(1000);
-    cy.contains('Press ENTER to add this link')
-      .click();
+      .type(`${SITE}{enter}`);
 
     // save post
     cy.savePost();
@@ -141,20 +133,20 @@ describe('Outbound link tracking', () => {
     cy.addBlockInEditor('A/B Test');
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // change goal type
-    cy.get('#inspector-select-control-2')
+    cy.contains('.components-panel__body', 'Testing Goal').find('select').first()
       .scrollIntoView()
       .select('Outbound link', { force: true });
 
     // Enter an URL
-    cy.get('#inspector-text-control-3')
+    cy.contains('.components-panel__body', 'Testing Goal').find('input[type=text]')
       .type(SITE);
 
     // start test
-    cy.get('#inspector-toggle-control-2')
+    cy.get('.ABTest__General input[type=checkbox]')
       .scrollIntoView()
       .click({ force: true });
 

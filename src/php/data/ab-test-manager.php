@@ -3,7 +3,7 @@
 namespace ABTestingForWP;
 
 class ABTestManager {
-    private $wpdb;
+    private $variantConditionTable;
     private $variantTable;
     private $abTestTable;
     private $logTable;
@@ -11,8 +11,7 @@ class ABTestManager {
 
     public function __construct() {
         global $wpdb;
-        $this->wpdb = $wpdb;
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
 
         $table_prefix = $wpdb->prefix;
 
@@ -31,33 +30,39 @@ class ABTestManager {
     }
 
     public function getStatsByTest($testId) {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        $results =  $this->wpdb->get_results($this->wpdb->prepare("
+        $wpdb->hide_errors();
+
+        $results =  $wpdb->get_results($wpdb->prepare("
         SELECT id, name, participants, conversions
-        FROM `{$this->variantTable}`
+        FROM %i
         WHERE testId = %s;
-        ", $testId));
+        ", $this->variantTable, $testId));
 
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
 
         return $results;
     }
 
     public function hasTests() {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        $result = sizeof($this->wpdb->get_results("SELECT id FROM `{$this->abTestTable}`")) > 0;
+        $wpdb->hide_errors();
 
-        $this->wpdb->show_errors();
+        $result = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i LIMIT 1', $this->abTestTable ) );
+
+        $wpdb->show_errors();
 
         return $result;
     }
 
     public function getAllTests($extraQuery = '') {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        $data = $this->wpdb->get_results("
+        $wpdb->hide_errors();
+
+        $data = $wpdb->get_results("
         SELECT t.id, t.isEnabled, t.startedAt, t.title, t.control, t.postId, t.postGoal,
         t.postGoalType, p1.post_type AS postType, p1.post_title AS postName,
         p2.post_title AS goalName, p2.post_type AS goalType, t.isArchived,
@@ -73,45 +78,53 @@ class ABTestManager {
         ORDER BY t.postId ASC
         ");
 
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
 
         return array_map([$this, 'mapTest'], $data);
     }
 
     public function getTestById($testId) {
-        $results = $this->getAllTests($this->wpdb->prepare('AND t.id = %s', $testId));
+        global $wpdb;
+
+        $results = $this->getAllTests($wpdb->prepare('AND t.id = %s', $testId));
         return $results[0];
     }
 
     public function getTestsByIds($ids) {
-        $ids = array_map(
-            function ($id) {
-                return $this->wpdb->prepare("%s", $id);
-            },
-            $ids
-        );
+        global $wpdb;
 
-        $extraQuery = "AND t.id IN (" . join(",", $ids) . ")";
+        if ( empty( $ids ) ) {
+            return array();
+        }
+        $values = array();
+        foreach ( $ids as $id ) {
+            $values[] = $wpdb->prepare( '%s', $id );
+        }
+        $extraQuery = 'AND t.id IN (' . implode( ',', $values ) . ')';
 
         return $this->getAllTests($extraQuery);
     }
 
     public function getTestPostId($testId) {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        $result = $this->wpdb->get_var($this->wpdb->prepare("
+        $wpdb->hide_errors();
+
+        $result = $wpdb->get_var($wpdb->prepare("
         SELECT t.postId
-        FROM `{$this->abTestTable}` AS t
+        FROM %i AS t
         WHERE t.isArchived = 0 AND t.id = %s
         ORDER BY t.postId ASC
-        ", $testId));
+        ", $this->abTestTable, $testId));
 
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
 
         return $result;
     }
 
     private function mapTest($test) {
+        global $wpdb;
+
         $test = (array) $test;
         $test['isEnabled'] = (bool) $test['isEnabled'];
         $test['isArchived'] = (bool) $test['isArchived'];
@@ -120,14 +133,14 @@ class ABTestManager {
         $test['postDeleteLink'] = get_delete_post_link($test['postId'], '', true);
         $test['goalLink'] = get_edit_post_link($test['postGoal']);
 
-        $this->wpdb->hide_errors();
+        $wpdb->hide_errors();
 
-        $test['variants'] = $this->wpdb->get_results($this->wpdb->prepare("
+        $test['variants'] = $wpdb->get_results($wpdb->prepare("
         SELECT id, name, participants, conversions
-        FROM `{$this->variantTable}`
+        FROM %i
         WHERE testId = %s
         ORDER BY name ASC
-        ", $test['id']));
+        ", $this->variantTable, $test['id']));
 
         foreach($test['variants'] as $variant) {
             $variant = (array) $variant;
@@ -137,37 +150,20 @@ class ABTestManager {
             }
         }
 
-        $test['variants'] = array_map(
-            function ($variant) {
-                $variant = (array) $variant;
+        foreach ( $test['variants'] as $index => $variant ) {
+            $variant = (array) $variant;
+            $variant['conditions'] = $wpdb->get_results(
+                $wpdb->prepare(
+                    'SELECT `key`, `value` FROM %i WHERE variantId = %s ORDER BY `key` ASC',
+                    $this->variantConditionTable,
+                    $variant['id']
+                ),
+                ARRAY_A
+            );
+            $test['variants'][ $index ] = $variant;
+        }
 
-                $variant['conditions'] = [];
-
-                $prepared = $this->wpdb->prepare("
-                SELECT `key`, `value`
-                FROM `{$this->variantConditionTable}`
-                WHERE variantId = %s
-                ORDER BY `key` ASC
-                ", $variant['id']);
-
-                $conditions = $this->wpdb->get_results($prepared);
-
-                foreach ($conditions as $condition) {
-                    array_push(
-                        $variant['conditions'],
-                        [
-                            'key' => $condition->key,
-                            'value' => $condition->value,
-                        ]
-                    );
-                }
-
-                return $variant;
-            },
-            $test['variants']
-        );
-
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
 
         $crc = $controlVariant['participants'] > 0
             ? $controlVariant['conversions'] / $controlVariant['participants']
@@ -230,50 +226,53 @@ class ABTestManager {
     }
 
     public function getStatsByVariation($variantId) {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        $participants = $this->wpdb->get_var($this->wpdb->prepare("
+        $wpdb->hide_errors();
+
+        $participants = $wpdb->get_var($wpdb->prepare("
         SELECT COUNT(variantId)
-        FROM `{$this->logTable}`
+        FROM %i
         WHERE variantId = %s AND track = 'P';
-        ", $variantId));
+        ", $this->logTable, $variantId));
 
-        $switchers = $this->wpdb->get_var($this->wpdb->prepare("
+        $switchers = $wpdb->get_var($wpdb->prepare("
         SELECT COUNT(variantId)
-        FROM `{$this->logTable}`
+        FROM %i
         WHERE variantId = %s AND track = 'S';
-        ", $variantId));
+        ", $this->logTable, $variantId));
 
-        $conversions = $this->wpdb->get_var($this->wpdb->prepare("
+        $conversions = $wpdb->get_var($wpdb->prepare("
         SELECT COUNT(variantId)
-        FROM `{$this->logTable}`
+        FROM %i
         WHERE variantId = %s AND track = 'C';
-        ", $variantId));
+        ", $this->logTable, $variantId));
 
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
 
         return [$participants - $switchers, $conversions];
     }
 
     public function getEnabledVariantsByGoal($goal, $goalType = '') {
-        $extraQuery = "";
+        global $wpdb;
 
-        if ($goalType !== '') {
-            $extraQuery = $this->wpdb->prepare("AND t.postGoalType = %s", $goalType);
-        }
+        $wpdb->hide_errors();
 
-        $query = $this->wpdb->prepare("
-        SELECT t.id as testId, v.id as variantId, t.isEnabled
-        FROM `{$this->abTestTable}` AS t
-        INNER JOIN `{$this->variantTable}` AS v ON v.testid = t.id
-        WHERE t.postGoal = %s AND t.isEnabled = 1 {$extraQuery}
-        ", $goal);
+        $variants = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT t.id AS testId, v.id AS variantId, t.isEnabled
+                 FROM %i AS t INNER JOIN %i AS v ON v.testId = t.id
+                 WHERE t.postGoal = %s AND t.isEnabled = 1
+                 AND ( %s = '' OR t.postGoalType = %s )",
+                $this->abTestTable,
+                $this->variantTable,
+                $goal,
+                $goalType,
+                $goalType
+            )
+        );
 
-        $this->wpdb->hide_errors();
-
-        $variants = $this->wpdb->get_results($query);
-
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
 
         return array_map(
             function ($variant) {
@@ -287,117 +286,114 @@ class ABTestManager {
     }
 
     public function addTracking($variantId, $type, $date = false) {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        if ($date) {
-            $query = $this->wpdb->prepare(
-                "INSERT INTO `{$this->logTable}` (variantId, track, date) VALUES (%s, %s, %s);",
-                $variantId,
-                $type,
-                $date
-            );
-        } else {
-            $query = $this->wpdb->prepare(
-                "INSERT INTO `{$this->logTable}` (variantId, track) VALUES (%s, %s);",
-                $variantId,
-                $type
-            );
+        $wpdb->hide_errors();
+
+        $entry = array( 'variantId' => $variantId, 'track' => $type );
+        if ( $date ) {
+            $entry['date'] = $date;
         }
+        $wpdb->insert( $this->logTable, $entry, array( '%s', '%s', '%s' ) );
 
-        $this->wpdb->query($query);
-
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
 
         $this->updateVariationStats($variantId);
     }
 
     public function getAllTracking() {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        $results = $this->wpdb->get_results("SELECT variantId, track, `date` FROM `{$this->logTable}`;");
+        $wpdb->hide_errors();
 
-        $this->wpdb->show_errors();
+        $results = $wpdb->get_results( $wpdb->prepare( 'SELECT variantId, track, `date` FROM %i', $this->logTable ) );
+
+        $wpdb->show_errors();
 
         return $results;
     }
 
     private function updateVariationStats($variantId) {
+        global $wpdb;
+
         list($participants, $conversions) = $this->getStatsByVariation($variantId);
 
-        $query = $this->wpdb->prepare("
-        UPDATE `{$this->variantTable}` SET participants = %d, conversions = %d
-        WHERE id = %s;
-        ", $participants, $conversions, $variantId);
-
-        $this->wpdb->hide_errors();
-
-        $this->wpdb->query($query);
-
-        $this->wpdb->show_errors();
+        $wpdb->hide_errors();
+        $wpdb->update(
+            $this->variantTable,
+            array( 'participants' => $participants, 'conversions' => $conversions ),
+            array( 'id' => $variantId ),
+            array( '%d', '%d' ),
+            array( '%s' )
+        );
+        $wpdb->show_errors();
     }
 
     public function wipeTestDataFromPost($postId) {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        // remove conditions
-        $query = "
-        DELETE `{$this->variantConditionTable}`
-        FROM `{$this->variantConditionTable}`
-        INNER JOIN `{$this->variantTable}` ON `{$this->variantConditionTable}`.variantId = `{$this->variantTable}`.id
-        INNER JOIN `{$this->abTestTable}` ON `{$this->variantTable}`.testId = `{$this->abTestTable}`.id
-        WHERE `{$this->abTestTable}`.postId = %d;
-        ";
+        $wpdb->hide_errors();
 
-        $this->wpdb->query($this->wpdb->prepare($query, $postId));
+        $wpdb->query(
+            $wpdb->prepare(
+                'DELETE c FROM %i AS c
+                 INNER JOIN %i AS v ON c.variantId = v.id
+                 INNER JOIN %i AS t ON v.testId = t.id
+                 WHERE t.postId = %d',
+                $this->variantConditionTable,
+                $this->variantTable,
+                $this->abTestTable,
+                $postId
+            )
+        );
+        $wpdb->query(
+            $wpdb->prepare(
+                'DELETE v, t FROM %i AS v
+                 INNER JOIN %i AS t ON v.testId = t.id
+                 WHERE t.postId = %d',
+                $this->variantTable,
+                $this->abTestTable,
+                $postId
+            )
+        );
 
-        // remove variations and test data
-        $query = "
-        DELETE `{$this->variantTable}`, `{$this->abTestTable}`
-        FROM `{$this->variantTable}`
-        INNER JOIN `{$this->abTestTable}` ON `{$this->variantTable}`.testId = `{$this->abTestTable}`.id
-        WHERE `{$this->abTestTable}`.postId = %d;
-        ";
-
-        $this->wpdb->query($this->wpdb->prepare($query, $postId));
-
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
     }
 
     public function archiveTestDataFromPost($postId) {
-        $this->wpdb->hide_errors();
+        global $wpdb;
 
-        $query = "UPDATE `{$this->abTestTable}` SET isArchived = 1 WHERE postId = %d";
-        $this->wpdb->query($this->wpdb->prepare($query, $postId));
+        $wpdb->hide_errors();
 
-        $this->wpdb->show_errors();
+        $wpdb->update( $this->abTestTable, array( 'isArchived' => 1 ), array( 'postId' => $postId ), '%d', '%d' );
+
+        $wpdb->show_errors();
     }
 
     public function insertTest($postId, $testData) {
+        global $wpdb;
+
         $isEnabled = isset($testData['isEnabled']) && (bool) $testData['isEnabled'] ? 1 : 0;
         $startedAt = isset($testData['startedAt']) ? $testData['startedAt'] : '';
         $postGoal = isset($testData['postGoal']) ? $testData['postGoal'] : 0;
 
-        $query = $this->wpdb->prepare("
-            REPLACE INTO `{$this->abTestTable}`
-            (id, postId, isEnabled, startedAt, title, control, postGoal, postGoalType, isArchived)
-            VALUES (%s, %s, %d, %s, %s, %s, %s, %s, %d);
-            ",
-            $testData['id'],
-            $postId,
-            $isEnabled,
-            $startedAt,
-            $testData['title'],
-            $testData['control'],
-            $postGoal,
-            $testData['postGoalType'],
-            0
+        $wpdb->hide_errors();
+        $wpdb->replace(
+            $this->abTestTable,
+            array(
+                'id'           => $testData['id'],
+                'postId'       => $postId,
+                'isEnabled'    => $isEnabled,
+                'startedAt'    => $startedAt,
+                'title'        => $testData['title'],
+                'control'      => $testData['control'],
+                'postGoal'     => $postGoal,
+                'postGoalType' => $testData['postGoalType'],
+                'isArchived'   => 0,
+            ),
+            array( '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d' )
         );
-
-        $this->wpdb->hide_errors();
-
-        $this->wpdb->query($query);
-
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
     }
 
     public function updateTest($testData) {
@@ -407,7 +403,7 @@ class ABTestManager {
             $testData["isEnabled"]
             && $currentData["startedAt"] === "0000-00-00 00:00:00"
         ) {
-            $testData["startedAt"] = date("Y-m-d H:i");
+            $testData["startedAt"] = gmdate( 'Y-m-d H:i' );
         }
 
         $mergedData = array_merge($currentData, $testData);
@@ -418,45 +414,38 @@ class ABTestManager {
     }
 
     public function insertVariant($testId, $variant) {
+        global $wpdb;
+
         list($participants, $conversions) = $this->getStatsByVariation($variant['id']);
 
-        $query = "
-        REPLACE INTO `{$this->variantTable}` (id, testId, name, participants, conversions)
-        VALUES (%s, %s, %s, %d, %d);
-        ";
-
-        $this->wpdb->hide_errors();
-
-        $this->wpdb->query($this->wpdb->prepare(
-            $query,
-            $variant['id'],
-            $testId,
-            $variant['name'],
-            $participants,
-            $conversions
-        ));
-
-        $this->wpdb->show_errors();
+        $wpdb->hide_errors();
+        $wpdb->replace(
+            $this->variantTable,
+            array(
+                'id'           => $variant['id'],
+                'testId'       => $testId,
+                'name'         => $variant['name'],
+                'participants' => $participants,
+                'conversions'  => $conversions,
+            ),
+            array( '%s', '%s', '%s', '%d', '%d' )
+        );
+        $wpdb->show_errors();
     }
 
     public function insertVariantCondition($variant, $condition) {
-        $query = "
-        INSERT INTO `{$this->variantConditionTable}` (`variantId`, `key`, `value`)
-        VALUES (%s, %s, %s);
-        ";
+        global $wpdb;
 
-        $prepared = $this->wpdb->prepare(
-            $query,
-            $variant['id'],
-            $condition['key'],
-            $condition['value']
+        $wpdb->hide_errors();
+        $wpdb->insert(
+            $this->variantConditionTable,
+            array(
+                'variantId' => $variant['id'],
+                'key'       => $condition['key'],
+                'value'     => $condition['value'],
+            ),
+            array( '%s', '%s', '%s' )
         );
-
-        $this->wpdb->hide_errors();
-
-        $this->wpdb->query($prepared);
-
-        $this->wpdb->show_errors();
+        $wpdb->show_errors();
     }
-
 }

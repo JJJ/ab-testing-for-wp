@@ -35,22 +35,26 @@ Cypress.Commands.add('visitAdmin', (page = '') => {
 });
 
 Cypress.Commands.add('addBlockInEditor', (search: string, name?: string) => {
-  // open Gutenberg dialog
-  cy.get('.edit-post-header-toolbar > .block-editor-inserter > .components-button')
-    .click();
+  const blocks: Record<string, string> = {
+    'A/B Test': 'ab-testing-for-wp/ab-test-block-inserter',
+    Button: 'core/buttons',
+    HTML: 'core/html',
+    Shortcode: 'core/shortcode',
+  };
 
-  // search for block type
-  cy.get('.block-editor-inserter__search')
-    .type(search);
+  // Use the public editor API for setup. The inserter's pattern preview
+  // loads blob frames that Cypress 4 cannot access on WordPress 6.4.
+  function insertBlock(wp: any): void {
+    const block = wp.blocks.createBlock(blocks[search]);
+    wp.data.dispatch('core/block-editor').insertBlocks([block]);
+  }
 
-  // insert block
-  cy.get('.block-editor-block-types-list__item')
-    .click()
-    .wait(200);
+  cy.get('.block-editor-writing-flow').should('be.visible');
+  cy.window().its('wp').then(insertBlock);
 
   if (name) {
     // open options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .last()
       .click();
 
@@ -73,12 +77,9 @@ Cypress.Commands.add('savePost', () => {
 });
 
 Cypress.Commands.add('focusBlock', (number = 0) => {
-  // open block selector
-  cy.get('.edit-post-header-toolbar > :nth-child(4) > .components-button')
-    .click();
-  cy.get('button.block-editor-block-navigation__item-button')
+  cy.get('[data-type="ab-testing-for-wp/ab-test-block"]')
     .eq(number)
-    .click();
+    .click({ force: true });
 });
 
 Cypress.Commands.add('disableTooltips', () => {
@@ -178,4 +179,6 @@ Cypress.Commands.add('wipeInstall', () => {
 
 Cypress.Commands.add('cleanInstall', () => {
   cy.exec('npm run e2e:reset-db');
+  // Let core upgrade the original plugin fixture to the current test schema.
+  cy.request('/wp-admin/upgrade.php?step=1');
 });

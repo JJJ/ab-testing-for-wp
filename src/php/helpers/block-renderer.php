@@ -13,7 +13,7 @@ class BlockRenderer {
             0
         );
 
-        return rand(1, $max);
+        return wp_rand( 1, $max );
     }
 
     private function pickVariantAt($variants, $number) {
@@ -34,7 +34,9 @@ class BlockRenderer {
         $charset = get_bloginfo('charset');
 
         $doc = new \DOMDocument('1.0', $charset);
-        $doc->loadHTML('<html>' . $content . '</html>');
+        // Let libxml read UTF-8 directly instead of reversing an ISO-8859-1 conversion.
+        $meta = 'UTF-8' === $charset ? '<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">' : '';
+        $doc->loadHTML( '<html><head>' . $meta . '</head><body>' . $content . '</body></html>' );
         $xpath = new \DOMXPath($doc);
 
         $nodes = $xpath->query('//div[contains(@class, "' . $id . '")]');
@@ -43,13 +45,7 @@ class BlockRenderer {
             return '';
         }
 
-        $content = $doc->saveHTML($nodes[0]);
-
-        if ($charset === 'UTF-8') {
-            return utf8_decode($content);
-        }
-
-        return $content;
+        return $doc->saveHTML( $nodes[0] );
     }
 
     private function pickVariant($variants, $testId, $variantId) {
@@ -183,7 +179,7 @@ class BlockRenderer {
         $controlVariant = $this->getControlVariant($variants, $testId, $control);
 
         // parse referer
-        $refererQuery = parse_url($request->get_header('referer'))['query'];
+        $refererQuery = (string) wp_parse_url( (string) $request->get_header( 'referer' ), PHP_URL_QUERY );
         parse_str($refererQuery, $parsedQuery);
 
         // check if conditions are in query string

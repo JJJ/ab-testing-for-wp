@@ -194,8 +194,8 @@ VALUES
 	(37,'gmt_offset','0','yes'),
 	(38,'default_email_category','1','yes'),
 	(39,'recently_edited','','no'),
-	(40,'template','twentynineteen','yes'),
-	(41,'stylesheet','twentynineteen','yes'),
+	(40,'template','twentytwentyfour','yes'),
+	(41,'stylesheet','twentytwentyfour','yes'),
 	(42,'comment_whitelist','1','yes'),
 	(43,'blacklist_keys','','no'),
 	(44,'comment_registration','0','yes'),
@@ -490,6 +490,7 @@ VALUES
 	(17,1,'wp_user-settings','libraryContent=browse'),
 	(18,1,'wp_user-settings-time','1586153936'),
 	(19,1,'wp_dashboard_quick_press_last_post_id','4'),
+	(21,1,'wp_persisted_preferences','a:1:{s:14:"core/edit-post";a:1:{s:12:"welcomeGuide";b:0;}}'),
 	(20,1,'community-events-location','a:1:{s:2:\"ip\";s:10:\"172.19.0.0\";}');
 
 /*!40000 ALTER TABLE `wp_usermeta` ENABLE KEYS */;

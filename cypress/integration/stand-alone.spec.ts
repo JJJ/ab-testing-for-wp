@@ -19,14 +19,11 @@ describe('Stand alone A/B tests', () => {
     cy.focusBlock();
 
     // fill in title
-    cy.get('#post-title-0')
+    cy.get('.editor-post-title__input')
       .type(name, { force: true });
 
     // save test
     cy.savePost();
-
-    // wait for save message
-    cy.contains('Post published.');
   }
 
   it('Should allow the user to create a stand alone test', () => {
@@ -58,7 +55,7 @@ describe('Stand alone A/B tests', () => {
       .click();
 
     // select correct test
-    cy.get('#inspector-select-control-0')
+    cy.get('.Inserter__picking select')
       .select(TEST_TITLE);
 
     // add to content
@@ -97,16 +94,10 @@ describe('Stand alone A/B tests', () => {
   it('Can use shortcode of stand alone test', () => {
     createStandAloneTest('Shortcode test A/B Test');
 
-    // close publish side bar
-    cy.get('.edit-post-sidebar-header > .components-button')
-      .click();
-
-    // open options
-    cy.get('.components-button[aria-label=Settings]')
-      .click();
+    cy.focusBlock();
 
     // open test options
-    cy.get('.components-button-group > :nth-child(3)')
+    cy.get('.ab-test-for-wp__VariantSelector .components-button-group > :nth-child(3)')
       .click();
 
     // grab shortcode
@@ -121,7 +112,7 @@ describe('Stand alone A/B tests', () => {
         cy.addBlockInEditor('Shortcode');
 
         // input shortcode
-        cy.get('#blocks-shortcode-input-0')
+        cy.get('.wp-block-shortcode textarea')
           .type(codeText);
       });
 
@@ -129,7 +120,7 @@ describe('Stand alone A/B tests', () => {
     cy.savePost();
 
     // go to post
-    cy.get('.post-publish-panel__postpublish-buttons > a.components-button')
+    cy.contains('.post-publish-panel__postpublish-buttons a', 'View Post')
       .click();
 
     // should have added standard test
