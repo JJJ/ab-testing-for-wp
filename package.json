@@ -49,7 +49,7 @@
     "@types/classnames": "^2.2.10",
     "@types/react": "^16.9.34",
     "@types/scroll-into-view": "^1.6.7",
-    "@types/shortid": "0.0.29",
+    "@types/shortid": "2.2.0",
     "@types/wordpress__api-fetch": "^3.2.2",
     "@types/wordpress__block-editor": "^2.2.6",
     "@types/wordpress__blocks": "^6.4.5",
@@ -96,6 +96,6 @@
     "react": "^16.13.1",
     "react-dom": "^16.13.1",
     "scroll-into-view": "^1.14.2",
-    "shortid": "^2.2.15"
+    "shortid": "^2.2.17"
   }
 }
